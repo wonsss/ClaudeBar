@@ -1,114 +1,121 @@
 # ClaudeBar
 
-맥 메뉴바에서 **[Ghostty](https://ghostty.org) 터미널의 [Claude Code](https://claude.com/claude-code) 세션**을 실시간 모니터링하는 상태바 앱.
+*[한국어](README.ko.md)*
 
-- **메뉴바**: 점자 스피너 + `처리중/전체` 실시간 카운트 (예: `⠋ 2/19`)
-- **대시보드 창**: 처리 중 / 대기 섹션, 세션별 제목 · 프로젝트 · 마지막 입력 시각("12분 전")
-- **카드 클릭 → 해당 Ghostty 탭으로 점프**
-- 로그인 시 자동 시작 토글
+A macOS menu bar app that monitors **[Claude Code](https://claude.com/claude-code) sessions running in [Ghostty](https://ghostty.org)** in real time.
 
-> 🧪 **베타 (v0.1.0)** · ⚠️ **Ghostty 전용** — iTerm2·Terminal.app·kitty·WezTerm 등 다른 터미널은 지원하지 않는다(아래 "동작 원리" 참고).
+- **Menu bar**: braille spinner + live `processing/total` count (e.g. `⠋ 2/19`)
+- **Dashboard window**: Processing / Idle sections, per-session title · project · last-input time ("12m ago")
+- **Click a card → jump to its Ghostty tab**
+- Launch-at-login toggle
 
-<!-- ![ClaudeBar](docs/screenshot.png) -->
+> 🧪 **Beta (v0.1.0)** · ⚠️ **Ghostty only** — iTerm2, Terminal.app, kitty, WezTerm, etc. are not supported (see "How it works").
 
-## 요구사항
+![ClaudeBar](docs/screenshot.png)
 
-- **macOS 13(Ventura) 이상**
-- **[Ghostty](https://ghostty.org)** 터미널
-- **[Claude Code](https://claude.com/claude-code)** (Ghostty 탭에서 실행 중인 세션)
+## Requirements
 
-## 설치
+- **macOS 13 (Ventura) or later**
+- **[Ghostty](https://ghostty.org)** terminal
+- **[Claude Code](https://claude.com/claude-code)** sessions running in Ghostty tabs
 
-### DMG (권장)
-[Releases](https://github.com/wonsss/ClaudeBar/releases)에서 최신 `ClaudeBar-x.y.z.dmg`를 받아 `ClaudeBar.app`을 `Applications`로 드래그.
+## Install
 
-서명·노타라이즈되어 있어 Gatekeeper 경고 없이 실행된다. 혹시 막히면 우클릭 → 열기, 또는:
+### DMG (recommended)
+Download the latest `ClaudeBar-x.y.z.dmg` from [Releases](https://github.com/wonsss/ClaudeBar/releases) and drag `ClaudeBar.app` into `Applications`.
+
+It is signed & notarized, so it opens without a Gatekeeper warning. If it ever gets blocked, right-click → Open, or:
 ```bash
 xattr -dr com.apple.quarantine /Applications/ClaudeBar.app
 ```
 
-### 소스 빌드
+### Build from source
 ```bash
 git clone https://github.com/wonsss/ClaudeBar.git
 cd ClaudeBar
-./build.sh          # 빌드 + 서명 + /Applications 설치
+./build.sh          # build + sign + install to /Applications
 ```
 
-## 권한
+## Permissions
 
-최초 실행 시 **"ClaudeBar이(가) Ghostty 제어"** 자동화 권한 프롬프트 → **허용**.
-거부했다면 `시스템 설정 > 개인정보 보호 및 보안 > 자동화 > ClaudeBar → Ghostty` 체크.
-권한 꼬임 시 리셋: `tccutil reset AppleEvents io.github.wonsss.claudebar`
+On first run you'll get a **"ClaudeBar wants to control Ghostty"** automation prompt → **Allow**.
+If denied: `System Settings > Privacy & Security > Automation > ClaudeBar → Ghostty`.
+Reset if it gets stuck: `tccutil reset AppleEvents io.github.wonsss.claudebar`
 
-> 화면 녹화 권한은 **불필요**하다. 탭 제목·작업 디렉터리만 읽고 터미널 내용/스크롤백은 읽지 않으며(Ghostty가 노출 안 함), 네트워크 전송도 없다.
+> Screen Recording permission is **not** needed. ClaudeBar only reads tab titles & working directories — never terminal contents/scrollback (Ghostty doesn't expose them) — and makes no network calls.
 
-## 동작 원리
+## How it works
 
-| 항목 | 출처 |
+| Data | Source |
+|------|--------|
+| Session list · title · state · tab location (for jump) | **Ghostty tabs** (AppleScript). Title = Claude's generated summary |
+| Processing vs idle | Tab-title glyph — braille spinner `⠋⠙⠹…` (U+2800–U+28FF) = **processing**, `✳` (U+2733) = **idle** |
+| Last-input time | `~/.claude/history.jsonl` (last input per sessionId) |
+| Live-session enrichment | `~/.claude/sessions/<pid>.json` + `pgrep -x claude` |
+
+- **Jump**: focuses the tab by its windowID/tabIndex, then brings Ghostty forward via AppKit `NSRunningApplication.activate` (a reliable path for an accessory app to foreground another app).
+- **Time matching**: there is no stable key linking a session to a tab, so the last-input time is matched **best-effort by keyword overlap** between the tab title and the session's first prompt (omitted when no confident match).
+- AppleScript enumeration runs on a dedicated background thread with its own run loop, so the menu bar UI never blocks.
+
+## ⚠️ Version dependency (important)
+
+ClaudeBar relies on **undocumented, internal behavior** of Claude Code and Ghostty:
+
+- **Claude Code**: the file formats of `~/.claude/sessions/<pid>.json` and `~/.claude/history.jsonl`, and the status glyphs Claude writes into the tab title (braille spinner / `✳`).
+- **Ghostty**: its AppleScript dictionary (`window`/`tab`/`terminal`, `focus`) and `tab-group-…` window IDs.
+
+These are **not public APIs**, so an update to either app may change the format/glyphs and **break ClaudeBar**.
+
+> **Verified against**: Claude Code **2.1.x**, Ghostty (latest as of 2026-06).
+> If the list goes empty or jumping stops working after an upgrade, ClaudeBar may need an update — please open an issue.
+
+## Security
+
+| Item | Status |
+|------|--------|
+| Network | None — zero networking code. All data stays in local memory |
+| File writes | None — no disk writes other than osascript stdin |
+| Permissions | Automation (→ Ghostty) **only**. No screen recording / accessibility / full-disk |
+| Subprocesses | `/usr/bin/pgrep`, `/usr/bin/osascript` — absolute paths, fixed args |
+| AppleScript injection | windowID validated against `^[A-Za-z0-9-]+$`; tabIndex is a positive integer |
+| Code signing | Developer ID signed + notarized (Release DMG) |
+
+**Note:** prompt text from `history.jsonl` is read and shown in the dashboard (your own data, local only, never transmitted) — it may be visible during screen sharing/recording.
+
+## Limitations
+
+- **Ghostty only** — other terminals show an empty list.
+- Last-input time is best-effort; when several same-state sessions share a project, times may be attributed to a sibling session.
+
+## Project structure
+
+| File | Role |
 |------|------|
-| 세션 목록 · 제목 · 상태 · 탭 위치(점프용) | **Ghostty 탭**(AppleScript). 제목 = Claude가 만든 요약 |
-| 처리 중 / 대기 판별 | 탭 타이틀 글리프 — 점자 스피너 `⠋⠙⠹…`(U+2800–U+28FF) = **처리 중**, `✳`(U+2733) = **대기** |
-| 마지막 입력 시각 | `~/.claude/history.jsonl` (sessionId별 마지막 입력) |
-| 살아있는 세션 보강 | `~/.claude/sessions/<pid>.json` + `pgrep -x claude` |
+| `Session.swift` | Session model |
+| `GhosttyScanner.swift` | Tab enumeration (title/state/cwd/windowID) + jump |
+| `SessionRegistry.swift` · `HistoryIndex.swift` | Read `~/.claude` registry & history (time enrichment) |
+| `Matcher.swift` | Attach time by keyword-matching tabs ↔ history |
+| `AppleScriptRunner.swift` | Run NSAppleScript on a dedicated run-loop thread |
+| `SpinnerClock.swift` · `RelativeTime.swift` | Menu bar spinner · relative time |
+| `SessionStore.swift` | Polling + `@Published` state |
+| `DashboardView.swift` | Popover + dashboard window UI |
+| `LoginItem.swift` · `ClaudeBarApp.swift` | Login item · app entry point |
 
-- **점프**: 탭의 windowID/tabIndex로 `focus` + AppKit `NSRunningApplication.activate`(accessory 앱이 다른 앱을 전면화하는 신뢰 경로).
-- **시각 매칭**: 세션↔탭을 묶는 안정적 키가 없어, 탭 제목 ↔ history 첫 프롬프트의 **키워드 겹침**으로 best-effort 매칭한다(매칭 실패 시 시각 생략).
-- Apple Event 열거는 자체 run loop를 가진 전용 백그라운드 스레드에서 실행해 메뉴바 UI를 막지 않는다.
-
-## ⚠️ 버전 의존성 (중요)
-
-ClaudeBar는 Claude Code와 Ghostty의 **비공식·문서화되지 않은 내부 동작**에 의존한다:
-
-- **Claude Code**: `~/.claude/sessions/<pid>.json`·`~/.claude/history.jsonl`의 파일 포맷, 그리고 탭 타이틀에 써넣는 상태 글리프(점자 스피너 / `✳`).
-- **Ghostty**: AppleScript 사전(`window`/`tab`/`terminal`, `focus` 명령), `tab-group-…` windowID.
-
-이들은 공개 API가 아니므로 **두 앱이 업데이트되면 포맷·글리프가 바뀌어 동작이 깨질 수 있다.**
-
-> **검증 기준 버전**: Claude Code **2.1.x**, Ghostty (2026-06 기준 최신).
-> 업그레이드 후 목록이 비거나 점프가 안 되면 ClaudeBar 업데이트가 필요할 수 있다(이슈로 알려주세요).
-
-## 보안
-
-| 항목 | 상태 |
-|------|------|
-| 네트워크 전송 | 없음 — 네트워크 코드 0줄. 모든 데이터 로컬 메모리에만 |
-| 파일 쓰기 | 없음 — osascript stdin 외 디스크 쓰기 0 |
-| 권한 | 자동화(→Ghostty) **하나만**. 화면 녹화·손쉬운 사용·전체 디스크 **요청 안 함** |
-| 서브프로세스 | `/usr/bin/pgrep`·`/usr/bin/osascript` 절대경로·고정 인자 |
-| AppleScript 인젝션 | windowID `^[A-Za-z0-9-]+$` 검증 + tabIndex 양의 정수만 보간 |
-| 코드 서명 | Developer ID 서명 + 노타라이즈 (Release DMG) |
-
-**유의점:** `history.jsonl`의 프롬프트 텍스트를 읽어 대시보드에 표시한다(본인 데이터·로컬 전용, 외부 전송 없음). 화면 공유/녹화 중엔 노출될 수 있다.
-
-## 한계
-
-- **Ghostty 전용** — 다른 터미널은 빈 목록.
-- 시각은 best-effort 매칭 — 같은 프로젝트에 같은 상태 세션이 여럿이면 형제 세션과 시각이 뒤바뀔 수 있다.
-
-## 구조
-
-| 파일 | 역할 |
-|------|------|
-| `Session.swift` | 세션 모델 |
-| `GhosttyScanner.swift` | 탭 열거(제목·상태·작업디렉터리·windowID) + 점프 |
-| `SessionRegistry.swift` · `HistoryIndex.swift` | `~/.claude` 레지스트리·history 읽기(시각 보강) |
-| `Matcher.swift` | 탭 ↔ history 키워드 매칭으로 시각 부착 |
-| `AppleScriptRunner.swift` | 전용 run loop 스레드에서 NSAppleScript 실행 |
-| `SpinnerClock.swift` · `RelativeTime.swift` | 메뉴바 스피너 · 상대 시각 |
-| `SessionStore.swift` | 폴링 + `@Published` 발행 |
-| `DashboardView.swift` | 팝오버 + 대시보드 창 UI |
-| `LoginItem.swift` · `ClaudeBarApp.swift` | 로그인 항목 · 앱 진입점 |
-
-## 개발
+## Development
 
 ```bash
-swift build           # 디버그 빌드
-./build.sh            # 릴리스 빌드 + 서명 + 설치
-./notarize.sh --store-credentials   # 노타라이즈 자격증명 1회 등록(TTY)
-./create-dmg.sh       # 노타라이즈된 DMG 생성
+swift build                          # debug build
+./build.sh                           # release build + sign + install
+./notarize.sh --store-credentials    # one-time: store notarization credentials (TTY)
+./create-dmg.sh                      # build a notarized DMG
 ```
-태그 푸시(`git tag v0.1.0 && git push origin v0.1.0`) 시 `.github/workflows/release.yml`이 서명·노타라이즈·DMG·Release를 자동 생성한다(GitHub Secrets 설정 필요 — 워크플로 주석 참고).
 
-## 라이선스
+Releases are cut **manually**:
+```bash
+./create-dmg.sh
+gh release create vX.Y.Z ClaudeBar-X.Y.Z.dmg --title "ClaudeBar X.Y.Z" --prerelease -F CHANGELOG.md
+```
+
+## License
 
 MIT © 2026 Wonseok Jang
