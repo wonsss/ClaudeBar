@@ -9,7 +9,7 @@ A macOS menu bar app that monitors **[Claude Code](https://claude.com/claude-cod
 - **Click a card → jump to its Ghostty tab**
 - Launch-at-login toggle
 
-> 🧪 **Beta (v0.1.0)** · ⚠️ **Ghostty only** — iTerm2, Terminal.app, kitty, WezTerm, etc. are not supported (see "How it works").
+> 🧪 **Beta (v0.1.1)** · ⚠️ **Ghostty only** — iTerm2, Terminal.app, kitty, WezTerm, etc. are not supported (see "How it works").
 
 ![ClaudeBar](docs/screenshot.png)
 

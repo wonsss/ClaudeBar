@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 APP_NAME="ClaudeBar"
 BUNDLE_ID="io.github.wonsss.claudebar"
-VERSION="0.1.0"
+VERSION="0.1.1"
 APP="${APP_NAME}.app"
 
 # 아이콘 생성(점자 테마)
@@ -47,21 +47,23 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# 코드 서명: Developer ID 있으면 그걸로, 없으면 ad-hoc
+# 코드 서명: Developer ID 있으면 그걸로, 없으면 ad-hoc.
+# 하드닝 런타임에서 Ghostty로 Apple Event를 보내려면 entitlements 필수.
+ENT="${APP_NAME}.entitlements"
 DEV_ID_HASH=$(security find-identity -v -p codesigning 2>/dev/null \
   | grep "Developer ID Application" | head -1 | awk '{print $2}' || true)
 if [[ -n "$DEV_ID_HASH" ]]; then
   echo "→ Developer ID 서명 ($DEV_ID_HASH)"
-  codesign --force --deep --options runtime --sign "$DEV_ID_HASH" "$APP"
+  codesign --force --deep --options runtime --entitlements "$ENT" --sign "$DEV_ID_HASH" "$APP"
 else
   echo "→ Developer ID 없음 — ad-hoc 서명 (로컬 전용)"
-  codesign --force --deep --sign - "$APP"
+  codesign --force --deep --entitlements "$ENT" --sign - "$APP"
 fi
 
 if [[ "${1}" != "--no-install" ]]; then
   rm -rf "/Applications/$APP"
   cp -R "$APP" /Applications/
-  [[ -n "$DEV_ID_HASH" ]] && codesign --force --deep --options runtime --sign "$DEV_ID_HASH" "/Applications/$APP"
+  [[ -n "$DEV_ID_HASH" ]] && codesign --force --deep --options runtime --entitlements "$ENT" --sign "$DEV_ID_HASH" "/Applications/$APP"
   echo "✓ built + installed → /Applications/$APP"
 else
   echo "✓ built → $(pwd)/$APP"

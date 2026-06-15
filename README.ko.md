@@ -9,7 +9,7 @@
 - **카드 클릭 → 해당 Ghostty 탭으로 점프**
 - 로그인 시 자동 시작 토글
 
-> 🧪 **베타 (v0.1.0)** · ⚠️ **Ghostty 전용** — iTerm2·Terminal.app·kitty·WezTerm 등 다른 터미널은 지원하지 않는다(아래 "동작 원리" 참고).
+> 🧪 **베타 (v0.1.1)** · ⚠️ **Ghostty 전용** — iTerm2·Terminal.app·kitty·WezTerm 등 다른 터미널은 지원하지 않는다(아래 "동작 원리" 참고).
 
 ![ClaudeBar](docs/screenshot.png)
 

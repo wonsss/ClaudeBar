@@ -3,6 +3,13 @@
 All notable changes to ClaudeBar are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.1.1] - 2026-06-15
+
+### Fixed
+- 노타라이즈(하드닝 런타임) 빌드에서 세션이 `0/0`으로만 표시되던 문제 수정 —
+  `com.apple.security.automation.apple-events` entitlement 누락으로 Ghostty Apple Event가
+  차단되던 것을 해결.
+
 ## [0.1.0] - 2026-06-15
 
 첫 베타 릴리스.

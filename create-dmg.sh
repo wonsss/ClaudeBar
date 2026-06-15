@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 
 APP_NAME="ClaudeBar"
-VERSION="0.1.0"
+VERSION="0.1.1"
 APP="${APP_NAME}.app"
 DMG="${APP_NAME}-${VERSION}.dmg"
 
