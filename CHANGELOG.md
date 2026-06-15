@@ -3,7 +3,9 @@
 All notable changes to ClaudeBar are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [1.0.0] - 2026-06-15
+## [0.1.0] - 2026-06-15
+
+첫 베타 릴리스.
 
 ### Added
 - 메뉴바에 점자 스피너 + 실시간 `처리중/전체` 세션 카운트.

@@ -7,7 +7,7 @@
 - **카드 클릭 → 해당 Ghostty 탭으로 점프**
 - 로그인 시 자동 시작 토글
 
-> ⚠️ **Ghostty 전용.** iTerm2·Terminal.app·kitty·WezTerm 등 다른 터미널은 지원하지 않는다(아래 "동작 원리" 참고).
+> 🧪 **베타 (v0.1.0)** · ⚠️ **Ghostty 전용** — iTerm2·Terminal.app·kitty·WezTerm 등 다른 터미널은 지원하지 않는다(아래 "동작 원리" 참고).
 
 <!-- ![ClaudeBar](docs/screenshot.png) -->
 
@@ -107,7 +107,7 @@ swift build           # 디버그 빌드
 ./notarize.sh --store-credentials   # 노타라이즈 자격증명 1회 등록(TTY)
 ./create-dmg.sh       # 노타라이즈된 DMG 생성
 ```
-태그 푸시(`git tag v1.0.0 && git push origin v1.0.0`) 시 `.github/workflows/release.yml`이 서명·노타라이즈·DMG·Release를 자동 생성한다(GitHub Secrets 설정 필요 — 워크플로 주석 참고).
+태그 푸시(`git tag v0.1.0 && git push origin v0.1.0`) 시 `.github/workflows/release.yml`이 서명·노타라이즈·DMG·Release를 자동 생성한다(GitHub Secrets 설정 필요 — 워크플로 주석 참고).
 
 ## 라이선스
 

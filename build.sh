@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 APP_NAME="ClaudeBar"
 BUNDLE_ID="io.github.wonsss.claudebar"
-VERSION="1.0.0"
+VERSION="0.1.0"
 APP="${APP_NAME}.app"
 
 # 아이콘 생성(점자 테마)
