@@ -1,0 +1,8 @@
+.build/
+*.app/
+*.icns
+*.iconset/
+*.zip
+*.dmg
+.DS_Store
+build/
